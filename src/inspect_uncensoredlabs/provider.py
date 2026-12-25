@@ -11,12 +11,13 @@ from typing_extensions import override
 DEFAULT_BASE_URL = "https://uncensoredlabs.dev/v1"
 
 # UncensoredLabs models expose `reasoning_efforts` on GET /v1/models:
-# - DeepSeek V4.1 Flash variants accept: ["none", "low", "high", "max"]
-# - All other catalog models (GLM-5.3, Kimi K3.1, MiniMax M3.1, Qwen4) accept:
-#   ["low", "high", "max"]
+# - DeepSeek V4.1 Flash and Qwen4 35B A3B variants accept:
+#   ["none", "low", "high", "max"]
+# - All other catalog models (GLM-5.4, GLM-5.3, Kimi K3.1, Mistral 5 Nano,
+#   MiniMax M3.1) accept: ["low", "high", "max"]
 # Map Inspect's intermediate effort levels cleanly onto supported values so
 # requests are never rejected with 400 on `minimal`, `medium`, or `xhigh`.
-_DEEPSEEK_REASONING_EFFORT: dict[str, str] = {
+_OPTIONAL_REASONING_EFFORT: dict[str, str] = {
     "minimal": "low",
     "medium": "high",
     "xhigh": "max",
@@ -28,6 +29,11 @@ _ALWAYS_REASONING_EFFORT: dict[str, str] = {
     "medium": "high",
     "xhigh": "max",
 }
+
+_NONE_REASONING_PREFIXES: tuple[str, ...] = (
+    "deepseek-v4.1-flash",
+    "qwen4-35b-a3b",
+)
 
 
 class UncensoredLabsAPI(OpenAICompatibleAPI):
@@ -61,7 +67,8 @@ class UncensoredLabsAPI(OpenAICompatibleAPI):
 
     def _supports_none_reasoning_effort(self) -> bool:
         """Whether the selected model accepts ``reasoning_effort='none'``."""
-        return self.service_model_name().lower().startswith("deepseek-v4.1-flash")
+        normalized = self.service_model_name().lower().removesuffix(":free")
+        return normalized.startswith(_NONE_REASONING_PREFIXES)
 
     def supports_max_reasoning_effort(self) -> bool:
         """All UncensoredLabs catalog models accept ``reasoning_effort='max'``."""
@@ -74,7 +81,7 @@ class UncensoredLabsAPI(OpenAICompatibleAPI):
         if "reasoning_effort" in params:
             effort = params["reasoning_effort"]
             mapping = (
-                _DEEPSEEK_REASONING_EFFORT
+                _OPTIONAL_REASONING_EFFORT
                 if self._supports_none_reasoning_effort()
                 else _ALWAYS_REASONING_EFFORT
             )

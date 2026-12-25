@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inspect-uncensoredlabs"
-version = "0.1.0"
+version = "0.1.1"
 description = "Inspect AI Model API extension for UncensoredLabs (abliterated and standard OpenAI-compatible models)."
 readme = "README.md"
 license = "MIT"

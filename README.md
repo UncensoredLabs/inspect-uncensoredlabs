@@ -7,7 +7,7 @@
 - Registers the `uncensoredlabs` provider automatically via Inspect AI's `inspect_ai` setuptools entry point (no manual import required).
 - Subclasses Inspect's `OpenAICompatibleAPI` with `service="UncensoredLabs"` and default base URL `https://uncensoredlabs.dev/v1`.
 - Reads `UNCENSOREDLABS_API_KEY` (and optional `UNCENSOREDLABS_BASE_URL` override).
-- Normalizes Inspect's `reasoning_effort` levels onto the values supported by each UncensoredLabs model (`none`/`low`/`high`/`max` for DeepSeek V4.1 Flash; `low`/`high`/`max` for GLM-5.3, Kimi K3.1, MiniMax M3.1, and Qwen4) and preserves `reasoning_effort="max"` natively.
+- Normalizes Inspect's `reasoning_effort` levels onto the values supported by each UncensoredLabs model (`none`/`low`/`high`/`max` for DeepSeek V4.1 Flash 1214 and Qwen4 35B A3B; `low`/`high`/`max` for GLM-5.4, GLM-5.3, Kimi K3.1, Mistral 5 Nano, and MiniMax M3.1) and preserves `reasoning_effort="max"` natively.
 - Supports streaming, function tool calling, structured output, image inputs (on vision-capable models), and zero prompt/response retention on UncensoredLabs servers.
 
 ## Installation
@@ -22,7 +22,7 @@ Set your UncensoredLabs API key and pass `--model uncensoredlabs/<model-id>` to 
 
 ```bash
 export UNCENSOREDLABS_API_KEY="ul_..."
-inspect eval my_eval.py --model uncensoredlabs/deepseek-v4.1-flash-1017-abliterated
+inspect eval my_eval.py --model uncensoredlabs/deepseek-v4.1-flash-1214-abliterated
 ```
 
 Or from Python:
@@ -32,7 +32,7 @@ from inspect_ai import eval
 from inspect_ai.model import GenerateConfig, get_model
 
 model = get_model(
-    "uncensoredlabs/deepseek-v4.1-flash-1017-abliterated",
+    "uncensoredlabs/deepseek-v4.1-flash-1214-abliterated",
     config=GenerateConfig(reasoning_effort="high", max_tokens=2048),
 )
 ```
@@ -46,18 +46,19 @@ model = get_model(
 
 ## Live Catalog Models
 
-Inspect the live catalog (including current pricing, context limits, and availability) at `GET https://uncensoredlabs.dev/v1/models`:
+Inspect the live catalog (including current pricing, context limits, and availability) at `GET https://uncensoredlabs.dev/v1/models` (verified December 25, 2026):
 
 | Model ID | Type | Context | Max Output | Capabilities | `reasoning_effort` |
 | --- | --- | --- | --- | --- | --- |
-| `deepseek-v4.1-flash-1017-abliterated` | Abliterated | 1,048,576 | 131,072 | text, streaming, tools, images | `none`, `low`, `high`, `max` |
-| `deepseek-v4.1-flash-abliterated-fast` | Abliterated | 1,048,576 | 65,536 | text, streaming, tools, images | `none`, `low`, `high`, `max` |
-| `glm-5.3-abliterated` | Abliterated | 1,048,576 | 131,072 | text, streaming, tools | `low`, `high`, `max` |
+| `qwen4-35b-a3b-abliterated` | Abliterated (`:free` tier) | 1,048,576 | 131,072 | text, streaming, tools, images | `none`, `low`, `high`, `max` |
+| `mistral-5-nano-abliterated` | Abliterated (`:free` tier) | 1,048,576 | 131,072 | text, streaming, tools, images | `low`, `high`, `max` |
+| `deepseek-v4.1-flash-1214-abliterated` | Abliterated | 1,048,576 | 131,072 | text, streaming, tools, images | `none`, `low`, `high`, `max` |
+| `glm-5.4-abliterated` | Abliterated | 1,048,576 | 131,072 | text, streaming, tools, images | `low`, `high`, `max` |
 | `glm-5.3-flash-abliterated` | Abliterated | 1,048,576 | 131,072 | text, streaming, tools, images | `low`, `high`, `max` |
+| `glm-5.3-abliterated` | Abliterated | 1,048,576 | 131,072 | text, streaming, tools | `low`, `high`, `max` |
 | `kimi-k3.1-pro-abliterated` | Abliterated | 1,048,576 | 131,072 | text, streaming, tools, images | `low`, `high`, `max` |
-| `qwen4-35b-a3b-abliterated` | Abliterated | 1,048,576 | 131,072 | text, streaming, tools, images | `low`, `high`, `max` |
-| `deepseek-v4.1-flash-fast` | Standard | 1,048,576 | 262,144 | text, streaming, tools, images | `none`, `low`, `high`, `max` |
 | `minimax-m3.1-flash` | Standard | 1,048,576 | 512,000 | text, streaming, tools, images | `low`, `high`, `max` |
+| `deepseek-v4.1-flash-1214` | Standard | 1,048,576 | 131,072 | text, streaming, tools, images | `none`, `low`, `high`, `max` |
 | `kimi-k3.1-pro` | Standard | 1,048,576 | 131,072 | text, streaming, tools, images | `low`, `high`, `max` |
 
 ## Development & Tests
